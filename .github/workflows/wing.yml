@@ -1,7 +1,7 @@
-name: Publish verified Wing 2019
+name: Publish verified Wing 2020
 on:
   push:
-    branches: [release/wing-2019]
+    branches: [release/wing-2020]
 permissions:
   contents: write
 jobs:
@@ -13,15 +13,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           channel=wing-owner-channel
-          apk=Safi-Wing-1.0.18.apk
-          echo "da33a856f33056d8d46b8978cc5a565c30851437  $apk" | sha1sum -c
+          apk=Safi-Wing-1.0.19.apk
+          echo "c41f7721a3297e85a56973a04167f534664a1414  $apk" | sha1sum -c
           gh release download "$channel" -p latest.json -D old
-          cmp old/latest.json rollback-1.0.17.json
-          gh release upload "$channel" rollback-1.0.17.json "$apk"
+          cmp old/latest.json rollback-1.0.18.json
+          gh release upload "$channel" rollback-1.0.18.json "$apk" "$apk.delta"
           curl -fsSL --retry 4 --retry-all-errors "$(jq -r .apkUrl latest.json)" -o published.apk
           cmp published.apk "$apk"
+          curl -fsSL --retry 4 --retry-all-errors "$(jq -r .apkUrl latest.json).delta" -o published.delta
+          cmp published.delta "$apk.delta"
           gh release download "$channel" -p latest.json -D before
-          cmp before/latest.json rollback-1.0.17.json
+          cmp before/latest.json rollback-1.0.18.json
           gh release upload "$channel" latest.json --clobber || {
             gh release upload "$channel" old/latest.json --clobber
             exit 1
